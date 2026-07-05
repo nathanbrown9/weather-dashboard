@@ -1,0 +1,160 @@
+<div class="min-h-screen bg-gray-100 dark:bg-gray-900 transition-colors duration-300">
+
+  <!-- ── Header ─────────────────────────────────────────────────────────── -->
+  <header class="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-10">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+
+      <h1 class="text-xl font-bold text-gray-800 dark:text-white">
+        ⛅ Weather Dashboard
+      </h1>
+
+      <div class="flex items-center gap-2">
+
+        <!-- Unit Toggle -->
+        <button
+          (click)="onToggleUnit()"
+          class="px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-700
+                 text-gray-700 dark:text-gray-200 font-semibold
+                 hover:bg-gray-200 dark:hover:bg-gray-600
+                 transition-colors duration-200">
+          Switch to °{{ unit() === 'F' ? 'C' : 'F' }}
+        </button>
+
+        <!-- Dark Mode Toggle -->
+        <button
+          (click)="onToggleDarkMode()"
+          class="p-2 rounded-lg bg-gray-100 dark:bg-gray-700
+                 text-gray-700 dark:text-gray-200
+                 hover:bg-gray-200 dark:hover:bg-gray-600
+                 transition-colors duration-200 text-lg">
+          {{ isDarkMode() ? '☀️' : '🌙' }}
+        </button>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Main Content ───────────────────────────────────────────────────── -->
+  <main class="max-w-5xl mx-auto px-4 py-8 flex flex-col gap-8">
+
+    <!-- Search Bar -->
+    <app-search-bar (citySearch)="onCitySearch($event)" />
+
+    <!-- Favorites Bar -->
+    @if (favorites().length > 0) {
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-sm text-gray-500 dark:text-gray-400 font-medium">
+          Saved:
+        </span>
+        @for (city of favorites(); track city) {
+          <div
+            (click)="onFavoriteClick(city)"
+            class="flex items-center gap-1 px-3 py-1 bg-white dark:bg-gray-800
+                   rounded-full shadow-sm cursor-pointer text-sm font-medium
+                   text-gray-700 dark:text-gray-200
+                   hover:bg-blue-50 dark:hover:bg-gray-700
+                   transition-colors duration-200">
+            {{ city }}
+            <button
+              (click)="onRemoveFavorite(city, $event)"
+              class="ml-1 text-gray-400 hover:text-red-500
+                     transition-colors duration-200 text-xs font-bold">
+              ✕
+            </button>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- ── Error State ─────────────────────────────────────────────────── -->
+    @if (errorMessage()) {
+      <div class="bg-red-50 dark:bg-red-900/20 border border-red-200
+                  dark:border-red-800 rounded-xl p-4 flex items-center gap-3">
+
+        <!-- Error icon -->
+        <svg class="w-5 h-5 text-red-500 shrink-0" fill="none"
+             stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+
+        <p class="text-red-600 dark:text-red-400 text-sm flex-1">
+          {{ errorMessage() }}
+        </p>
+
+        <!-- Dismiss button -->
+        <button
+          (click)="onDismissError()"
+          class="text-red-400 hover:text-red-600 dark:hover:text-red-300
+                 transition-colors duration-200 text-sm font-medium">
+          Dismiss
+        </button>
+
+      </div>
+    }
+
+    <!-- ── Loading State — Skeleton ───────────────────────────────────── -->
+    @if (isLoading()) {
+      <app-skeleton />
+    }
+
+    <!-- ── Weather Content ────────────────────────────────────────────── -->
+    @if (currentWeather() && !isLoading()) {
+      <div class="flex flex-col gap-6">
+
+        <!-- Current Weather Card + Favorite Button -->
+        <div class="flex flex-col gap-3">
+          <app-weather-card
+            [weather]="currentWeather()!"
+            [displayTemp]="currentWeather()!.main.temp"
+            [feelsLike]="currentWeather()!.main.feels_like"
+            [iconUrl]="weatherIconUrl()!"
+            [unit]="unit()"
+          />
+
+          <button
+            (click)="onToggleFavorite()"
+            class="self-start flex items-center gap-2 px-4 py-2 rounded-lg
+                   text-sm font-medium transition-colors duration-200"
+            [class]="isCurrentCityFavorite()
+              ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400 hover:bg-yellow-200'
+              : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'">
+            {{ isCurrentCityFavorite() ? '★ Saved' : '☆ Save City' }}
+          </button>
+        </div>
+
+        <!-- 5-Day Forecast + Chart -->
+        @if (forecastData().length > 0) {
+          <div>
+            <h3 class="text-lg font-semibold text-gray-700 dark:text-gray-200 mb-3">
+              5-Day Forecast
+            </h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+              @for (day of forecastData(); track day.date) {
+                <app-forecast-card
+                  [forecast]="day"
+                  [unit]="unit()"
+                />
+              }
+            </div>
+          </div>
+
+          <!-- Temperature Trend Chart -->
+          <app-forecast-chart
+            [forecast]="forecastData()"
+            [unit]="unit()"
+            [isDarkMode]="isDarkMode()"
+          />
+        }
+
+      </div>
+    }
+
+  </main>
+
+  <!-- ── Footer ─────────────────────────────────────────────────────────── -->
+  <footer class="text-center py-6 text-sm text-gray-400 dark:text-gray-600">
+    Powered by OpenWeatherMap
+  </footer>
+
+</div>

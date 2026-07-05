@@ -1,0 +1,45 @@
+<div class="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-md
+            flex flex-col items-center gap-2 w-full
+            hover:shadow-lg transition-shadow duration-200">
+
+  <!-- Day Label -->
+  <p class="text-sm font-semibold text-gray-500 dark:text-gray-400 text-center">
+    {{ forecast().date }}
+  </p>
+
+  <!-- Weather Icon -->
+  <img
+    [src]="iconUrl()"
+    [alt]="forecast().condition.description"
+    class="w-12 h-12"
+  />
+
+  <!-- Condition Label -->
+  <p class="text-xs text-gray-500 dark:text-gray-400 text-center leading-tight">
+    {{ conditionLabel() }}
+  </p>
+
+  <!-- High / Low Temps — both using the pipe now -->
+  <!-- temp_min and temp_max are stored as Celsius in DailyForecast -->
+  <div class="flex items-center gap-2 mt-1">
+    <span class="text-lg font-bold text-gray-800 dark:text-white">
+      {{ forecast().temp_max | tempUnit: unit() }}
+    </span>
+    <span class="text-sm text-gray-400 dark:text-gray-500">
+      {{ forecast().temp_min | tempUnit: unit() }}
+    </span>
+  </div>
+
+  <!-- Precipitation Chance -->
+  @if (forecast().pop > 0.1) {
+    <div class="flex items-center gap-1 text-blue-500 dark:text-blue-400">
+      <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10
+                 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4
+                 0h-2V8h2v8z"/>
+      </svg>
+      <span class="text-xs font-medium">{{ precipChance() }}</span>
+    </div>
+  }
+
+</div>

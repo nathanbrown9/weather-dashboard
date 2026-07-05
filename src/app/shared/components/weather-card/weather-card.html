@@ -1,0 +1,90 @@
+<div class="bg-gradient-to-br from-blue-500 to-blue-700 dark:from-gray-800
+            dark:to-gray-900 rounded-2xl p-6 text-white shadow-xl w-full">
+
+  <!-- City & Country -->
+  <div class="flex items-start justify-between mb-4">
+    <div>
+      <h2 class="text-3xl font-bold">{{ weather().name }}</h2>
+      <p class="text-blue-100 dark:text-gray-400 text-sm mt-1">
+        {{ weather().sys.country }}
+      </p>
+    </div>
+
+    <!-- Weather Icon -->
+    <img
+      [src]="iconUrl()"
+      [alt]="weather().weather[0].description"
+      class="w-16 h-16"
+    />
+  </div>
+
+  <!-- Main Temperature — now using the pipe -->
+  <!-- weather().main.temp is raw Celsius from the API -->
+  <!-- the pipe handles conversion and formats the output string -->
+  <div class="mb-2">
+    <span class="text-7xl font-thin">
+      {{ weather().main.temp | tempUnit: unit() }}
+    </span>
+  </div>
+
+  <!-- Description -->
+  <p class="text-blue-100 dark:text-gray-300 text-lg mb-6">
+    {{ weatherDescription() }}
+  </p>
+
+  <!-- Detail Grid -->
+  <div class="grid grid-cols-2 gap-4 border-t border-blue-400
+              dark:border-gray-700 pt-4">
+
+    <!-- Feels Like — pipe with 1 decimal place -->
+    <div class="flex flex-col">
+      <span class="text-blue-200 dark:text-gray-400 text-xs uppercase
+                   tracking-wide">Feels Like</span>
+      <span class="text-xl font-semibold">
+        {{ weather().main.feels_like | tempUnit: unit() }}
+      </span>
+    </div>
+
+    <!-- Humidity -->
+    <div class="flex flex-col">
+      <span class="text-blue-200 dark:text-gray-400 text-xs uppercase
+                   tracking-wide">Humidity</span>
+      <span class="text-xl font-semibold">
+        {{ weather().main.humidity }}%
+      </span>
+    </div>
+
+    <!-- Wind -->
+    <div class="flex flex-col">
+      <span class="text-blue-200 dark:text-gray-400 text-xs uppercase
+                   tracking-wide">Wind</span>
+      <span class="text-xl font-semibold">
+        {{ weather().wind.speed }} m/s
+      </span>
+    </div>
+
+    <!-- Pressure -->
+    <div class="flex flex-col">
+      <span class="text-blue-200 dark:text-gray-400 text-xs uppercase
+                   tracking-wide">Pressure</span>
+      <span class="text-xl font-semibold">
+        {{ weather().main.pressure }} hPa
+      </span>
+    </div>
+
+    <!-- Sunrise -->
+    <div class="flex flex-col">
+      <span class="text-blue-200 dark:text-gray-400 text-xs uppercase
+                   tracking-wide">Sunrise</span>
+      <span class="text-xl font-semibold">{{ sunriseTime() }}</span>
+    </div>
+
+    <!-- Sunset -->
+    <div class="flex flex-col">
+      <span class="text-blue-200 dark:text-gray-400 text-xs uppercase
+                   tracking-wide">Sunset</span>
+      <span class="text-xl font-semibold">{{ sunsetTime() }}</span>
+    </div>
+
+  </div>
+</div>
